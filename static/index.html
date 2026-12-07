@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Customer Support Agent</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 16px; background: #f8fafc; }
+    .chat-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; height: 420px; overflow-y: auto; }
+    .msg { margin-bottom: 14px; padding: 10px 14px; border-radius: 8px; line-height: 1.4; }
+    .user { background: #2563eb; color: #fff; margin-left: 20%; }
+    .bot { background: #f1f5f9; color: #0f172a; margin-right: 15%; }
+    .badge { display: inline-block; font-size: 11px; padding: 2px 6px; border-radius: 4px; background: #dbeafe; color: #1e40af; margin-top: 6px; }
+    .escalated { background: #fee2e2; color: #991b1b; }
+    .input-row { display: flex; gap: 8px; margin-top: 12px; }
+    input { flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; }
+    button { padding: 10px 18px; background: #2563eb; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h2>Store Support AI Agent</h2>
+  <p>Try: <em>"Where is ORD101?"</em>, <em>"What is your return policy?"</em>, or <em>"I want a refund for ORD102"</em></p>
+  <div class="chat-box" id="chatBox"></div>
+  <div class="input-row">
+    <input id="msgInput" placeholder="Type your question..." onkeydown="if(event.key==='Enter') sendMsg()" />
+    <button onclick="sendMsg()">Send</button>
+  </div>
+
+  <script>
+    const history = [];
+    async function sendMsg() {
+      const input = document.getElementById("msgInput");
+      const text = input.value.trim();
+      if (!text) return;
+      appendMsg(text, "user");
+      input.value = "";
+
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text, history })
+      });
+      const data = await res.json();
+      history.push({ role: "user", content: text }, { role: "assistant", content: data.reply });
+
+      let meta = "";
+      if (data.tools_used?.length) meta += `<span class="badge">Tools: ${data.tools_used.join(", ")}</span> `;
+      if (data.escalated) meta += `<span class="badge escalated">Escalated to Human</span>`;
+      appendMsg(`${data.reply}<div>${meta}</div>`, "bot");
+    }
+
+    function appendMsg(html, cls) {
+      const box = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      div.className = `msg ${cls}`;
+      div.innerHTML = html;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+  </script>
+</body>
+</html>
