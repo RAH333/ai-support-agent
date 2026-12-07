@@ -9,7 +9,7 @@ Built for the **India AI Open — AI Engineer (Build)** track. This agent answer
 
 ## Quickstart
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/RAH333/ai-support-agent.git
 cd ai-support-agent
 python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
